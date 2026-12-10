@@ -1,24 +1,35 @@
 package gui;
 
-    import javax.swing.*;
+import core.StateListener;
+
+import javax.swing.*;
 import java.awt.*;
 
-public class MainFrame extends JFrame {
+public class MainFrame extends JFrame implements StateListener {
 
-    // خانات الإدخال (Inputs)
+    // Called when START is pressed (after input validation)
+    public interface StartHandler {
+        void onStart(int tas, int chairs, int students);
+    }
+
+    // Inputs
     private JTextField tasField;
     private JTextField chairsField;
     private JTextField studentsField;
 
-    // أزرار
+    // Buttons
     private JButton startButton;
     private JButton stopButton;
 
-    // كلمات المخرجات (Outputs)
+    // Outputs
     private JLabel tasWorkingLabel;
     private JLabel tasSleepingLabel;
     private JLabel studentsWaitingLabel;
     private JLabel studentsLaterLabel;
+
+    // Connection points with the rest of the team
+    private StartHandler startHandler;
+    private Runnable stopHandler;
 
     public MainFrame() {
         setTitle("Sleeping TA Simulation");
@@ -28,8 +39,48 @@ public class MainFrame extends JFrame {
 
         add(createInputPanel(), BorderLayout.NORTH);
         add(createOutputPanel(), BorderLayout.CENTER);
-        setupButtons(); 
+        setupButtons();
     }
+
+    // ---------- Connection points for the other members ----------
+
+    public void setOnStart(StartHandler handler) {
+        this.startHandler = handler;
+    }
+
+    public void setOnStop(Runnable handler) {
+        this.stopHandler = handler;
+    }
+
+    /** Real-time update. Safe to call from ANY thread. */
+    public void updateStats(int tasWorking, int tasSleeping,
+                            int studentsWaiting, int studentsLater) {
+        SwingUtilities.invokeLater(() -> {
+            tasWorkingLabel.setText(String.valueOf(tasWorking));
+            tasSleepingLabel.setText(String.valueOf(tasSleeping));
+            studentsWaitingLabel.setText(String.valueOf(studentsWaiting));
+            studentsLaterLabel.setText(String.valueOf(studentsLater));
+        });
+    }
+
+    /** Call this when the simulation ends by itself. Safe from any thread. */
+    public void simulationFinished() {
+        SwingUtilities.invokeLater(() -> setRunningState(false));
+    }
+
+    // ---------- StateListener (called by the backend) ----------
+
+    @Override
+    public void onUpdate(int working, int sleeping, int waiting, int comeLater) {
+        updateStats(working, sleeping, waiting, comeLater);
+    }
+
+    @Override
+    public void onLog(String message) {
+        System.out.println(message);
+    }
+
+    // ---------- UI building ----------
 
     private JPanel createInputPanel() {
         JPanel panel = new JPanel(new GridLayout(5, 2, 10, 10));
@@ -75,7 +126,10 @@ public class MainFrame extends JFrame {
 
         return panel;
     }
- private void setupButtons() {
+
+    // ---------- Buttons ----------
+
+    private void setupButtons() {
         startButton.addActionListener(e -> onStartClicked());
         stopButton.addActionListener(e -> onStopClicked());
     }
@@ -92,8 +146,12 @@ public class MainFrame extends JFrame {
                 return;
             }
 
+            updateStats(0, tas, 0, 0);   // reset outputs: all TAs start asleep
             setRunningState(true);
-            System.out.println("START: TAs=" + tas + ", Chairs=" + chairs + ", Students=" + students);
+
+            if (startHandler != null) {
+                startHandler.onStart(tas, chairs, students);
+            }
 
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "Please enter valid whole numbers.");
@@ -102,7 +160,9 @@ public class MainFrame extends JFrame {
 
     private void onStopClicked() {
         setRunningState(false);
-        System.out.println("STOP");
+        if (stopHandler != null) {
+            stopHandler.run();
+        }
     }
 
     private void setRunningState(boolean running) {
@@ -112,7 +172,4 @@ public class MainFrame extends JFrame {
         chairsField.setEnabled(!running);
         studentsField.setEnabled(!running);
     }
-
-
 }
-
