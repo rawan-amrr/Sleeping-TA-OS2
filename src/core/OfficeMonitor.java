@@ -16,7 +16,6 @@ public class OfficeMonitor {
         WOKE_TA, SEATED, NO_CHAIR
     }
 
-    // student's request
     public static class Ticket {
 
         public final int studentId;
@@ -24,43 +23,55 @@ public class OfficeMonitor {
 
         private final Semaphore done = new Semaphore(0);
 
+        // Waiting-time tracking
+        private final long arrivalTime;
+        private long helpStartTime;
+
         Ticket(int studentId, Result result) {
             this.studentId = studentId;
             this.result = result;
+            this.arrivalTime = System.nanoTime();
         }
 
-        // Student wait
         public void awaitDone() throws InterruptedException {
             done.acquire();
+        }
+
+        public void markHelpStart() {
+            helpStartTime = System.nanoTime();
+        }
+
+        public long getWaitingTimeMillis() {
+            return (helpStartTime - arrivalTime) / 1_000_000;
         }
     }
 
     // Synchronization
     private final ReentrantLock mutex = new ReentrantLock();
-
     private final Semaphore chairs;
     private final Semaphore wake = new Semaphore(0);
 
-    // Queues (protected by mutex)
+    // Queues
     private final Queue<Ticket> directQueue = new LinkedList<>();
     private final Queue<Ticket> chairQueue = new LinkedList<>();
 
-    // Students left(no chair)
+    // Students who left because no chair was available
     private final Set<Integer> awayStudents = new HashSet<>();
 
-    // Shared counters (protected by mutex)
+    // Shared counters
     private int sleepingTAs;
     private int workingTAs;
     private int waiting;
     private int comeLater;
-
     private int totalHelped;
     private int totalTurnedAway;
 
-    // GUI 
+    // Waiting-time statistics
+    private long totalWaitingTimeMillis;
+
+    // GUI
     private volatile StateListener listener;
 
-   
     private final ExecutorService notifier =
             Executors.newSingleThreadExecutor(r -> {
                 Thread t = new Thread(r, "monitor-notifier");
@@ -85,6 +96,7 @@ public class OfficeMonitor {
     public void setListener(StateListener l) {
 
         mutex.lock();
+
         try {
             listener = l;
             notifyListener(null);
@@ -93,8 +105,7 @@ public class OfficeMonitor {
         }
     }
 
-    // student
-
+    // Student requests help
     public Ticket requestHelp(int studentId) {
 
         mutex.lock();
@@ -110,7 +121,6 @@ public class OfficeMonitor {
                 Ticket t = new Ticket(studentId, Result.WOKE_TA);
 
                 directQueue.add(t);
-
                 wake.release();
 
                 notifyListener(
@@ -120,7 +130,7 @@ public class OfficeMonitor {
                 return t;
             }
 
-            // Case 2: No sleeping TA but a chair is available
+            // Case 2: A chair is available
             if (chairs.tryAcquire()) {
 
                 waiting++;
@@ -144,7 +154,7 @@ public class OfficeMonitor {
 
             notifyListener(
                     "Student " + studentId +
-                    " found no chair, will come later"
+                            " found no chair, will come later"
             );
 
             return new Ticket(studentId, Result.NO_CHAIR);
@@ -154,21 +164,20 @@ public class OfficeMonitor {
         }
     }
 
-   
+    // Student returns after leaving
     public void studentBackFromLeaving(int studentId) {
 
         mutex.lock();
 
         try {
 
-          
             if (awayStudents.remove(studentId)) {
 
                 comeLater--;
 
                 notifyListener(
                         "Student " + studentId +
-                        " is back and tries again"
+                                " is back and tries again"
                 );
             }
 
@@ -177,9 +186,7 @@ public class OfficeMonitor {
         }
     }
 
-    //ta
-
-    // TA waits until a student wakes him
+    // TA waits for a student
     public Ticket waitForStudent() throws InterruptedException {
 
         wake.acquire();
@@ -193,7 +200,7 @@ public class OfficeMonitor {
         }
     }
 
-    // Finish current student 
+    // TA finishes current student and gets the next one
     public Ticket finishAndGetNext(int taId, Ticket current) {
 
         if (current == null) {
@@ -208,20 +215,22 @@ public class OfficeMonitor {
 
             totalHelped++;
 
-            // Get next student from the wait
+            // Record waiting time
+            totalWaitingTimeMillis += current.getWaitingTimeMillis();
+
+            // Get next student from waiting queue
             Ticket next = chairQueue.poll();
 
             if (next != null) {
 
-                // The student leaves waiting chair
                 chairs.release();
 
                 waiting--;
 
                 notifyListener(
                         "TA " + taId +
-                        " takes student " + next.studentId +
-                        " from a chair"
+                                " takes student " + next.studentId +
+                                " from a chair"
                 );
 
             } else {
@@ -235,7 +244,6 @@ public class OfficeMonitor {
                 );
             }
 
-            
             current.done.release();
 
             return next;
@@ -245,8 +253,7 @@ public class OfficeMonitor {
         }
     }
 
-    //getters
-
+    // Get total number of helped students
     public int getTotalHelped() {
 
         mutex.lock();
@@ -258,6 +265,7 @@ public class OfficeMonitor {
         }
     }
 
+    // Get total number of turned-away attempts
     public int getTotalTurnedAway() {
 
         mutex.lock();
@@ -269,8 +277,19 @@ public class OfficeMonitor {
         }
     }
 
-    
+    // Get total waiting time
+    public long getTotalWaitingTimeMillis() {
 
+        mutex.lock();
+
+        try {
+            return totalWaitingTimeMillis;
+        } finally {
+            mutex.unlock();
+        }
+    }
+
+    // Notify GUI
     private void notifyListener(String logMessage) {
 
         final StateListener l = listener;
@@ -279,7 +298,6 @@ public class OfficeMonitor {
             return;
         }
 
-  
         final int w = workingTAs;
         final int s = sleepingTAs;
         final int wt = waiting;
@@ -295,6 +313,7 @@ public class OfficeMonitor {
         });
     }
 
+    // Shutdown notifier
     public void shutdown() {
         notifier.shutdown();
     }
