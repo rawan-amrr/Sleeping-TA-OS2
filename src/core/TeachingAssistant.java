@@ -30,13 +30,19 @@ public class TeachingAssistant extends Thread {
         while (!Thread.currentThread().isInterrupted()) {
 
             try {
+
                 OfficeMonitor.Ticket current =
                         monitor.waitForStudent();
 
                 while (current != null) {
 
+                    // Record the moment the TA starts helping
+                    current.markHelpStart();
+
+                    // Simulate helping the student
                     Thread.sleep(helpDuration);
 
+                    // Finish current student and get the next one
                     current = monitor.finishAndGetNext(taId, current);
                 }
 

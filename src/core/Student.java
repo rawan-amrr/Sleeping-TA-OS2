@@ -7,13 +7,21 @@ public class Student extends Thread {
     private final OfficeMonitor monitor;
     private final long retryDelay;
 
-    public Student(int studentId, OfficeMonitor monitor, long retryDelay) {
+    public Student(
+            int studentId,
+            OfficeMonitor monitor,
+            long retryDelay
+    ) {
         if (monitor == null) {
-            throw new IllegalArgumentException("Monitor cannot be null.");
+            throw new IllegalArgumentException(
+                    "Monitor cannot be null."
+            );
         }
 
         if (retryDelay < 0) {
-            throw new IllegalArgumentException("Retry delay cannot be negative.");
+            throw new IllegalArgumentException(
+                    "Retry delay cannot be negative."
+            );
         }
 
         this.studentId = studentId;
@@ -25,30 +33,33 @@ public class Student extends Thread {
 
     @Override
     public void run() {
-
         while (!Thread.currentThread().isInterrupted()) {
+            boolean away = false;
 
             try {
                 OfficeMonitor.Ticket ticket =
                         monitor.requestHelp(studentId);
 
                 if (ticket.result == OfficeMonitor.Result.NO_CHAIR) {
+                    away = true;
 
                     Thread.sleep(retryDelay);
 
                     monitor.studentBackFromLeaving(studentId);
+                    away = false;
 
                     continue;
                 }
 
                 ticket.awaitDone();
-
                 return;
 
             } catch (InterruptedException e) {
+                if (away) {
+                    monitor.studentBackFromLeaving(studentId);
+                }
 
                 Thread.currentThread().interrupt();
-
                 return;
             }
         }
