@@ -40,6 +40,21 @@ public class SimulationStatistics {
         return monitor.getTotalTurnedAway();
     }
 
+        public long getTotalWaitingTimeMillis() {
+        return monitor.getTotalWaitingTimeMillis();
+    }
+
+    public double getAverageWaitingTimeMillis() {
+        int helped = getTotalHelped();
+
+        if (helped == 0) {
+            return 0.0;
+        }
+
+        return getTotalWaitingTimeMillis() / (double) helped;
+    }
+
+    
     public double getSuccessRate() {
         if (totalStudents == 0) {
             return 0.0;
@@ -54,7 +69,9 @@ public class SimulationStatistics {
                 + "\nTurned-Away Attempts: "
                 + getTotalTurnedAwayAttempts()
                 + "\nSuccess Rate: "
-                + String.format("%.2f%%", getSuccessRate());
+                 + String.format("%.2f%%", getSuccessRate())
+                + "\nAverage Waiting Time: "
+                + String.format("%.0f ms", getAverageWaitingTimeMillis());
     }
 
     public void displayResults() {
