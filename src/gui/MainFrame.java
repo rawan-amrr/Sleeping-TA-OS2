@@ -16,8 +16,15 @@ public class MainFrame extends JFrame implements StateListener {
     private JTextField chairsField;
     private JTextField studentsField;
 
-    private JButton startButton;
-    private JButton stopButton;
+   // Buttons
+private JButton startButton;
+private JButton stopButton;
+
+// Outputs
+private JLabel tasWorkingLabel;
+private JLabel tasSleepingLabel;
+private JLabel studentsWaitingLabel;
+private JLabel studentsLaterLabel;
 
     private JLabel tasWorkingLabel;
     private JLabel tasSleepingLabel;
@@ -59,6 +66,10 @@ public class MainFrame extends JFrame implements StateListener {
             }
         });
     }
+
+
+
+    // ---------- UI building ----------
 
     private JPanel createInputPanel() {
         JPanel panel = new JPanel(new GridLayout(4, 2, 10, 10));
