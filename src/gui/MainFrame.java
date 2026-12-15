@@ -1,4 +1,3 @@
-
 package gui;
 
 import core.StateListener;
@@ -12,20 +11,21 @@ import java.awt.event.WindowEvent;
 
 public class MainFrame extends JFrame implements StateListener {
 
+  
+    private static final int MAX_TAS = 20;
+    private static final int MAX_CHAIRS = 50;
+    private static final int MAX_STUDENTS = 200;
+
+  
     private JTextField tasField;
     private JTextField chairsField;
     private JTextField studentsField;
 
-   // Buttons
-private JButton startButton;
-private JButton stopButton;
+    
+    private JButton startButton;
+    private JButton stopButton;
 
-// Outputs
-private JLabel tasWorkingLabel;
-private JLabel tasSleepingLabel;
-private JLabel studentsWaitingLabel;
-private JLabel studentsLaterLabel;
-
+ 
     private JLabel tasWorkingLabel;
     private JLabel tasSleepingLabel;
     private JLabel studentsWaitingLabel;
@@ -67,9 +67,7 @@ private JLabel studentsLaterLabel;
         });
     }
 
-
-
-    // ---------- UI building ----------
+  
 
     private JPanel createInputPanel() {
         JPanel panel = new JPanel(new GridLayout(4, 2, 10, 10));
@@ -132,6 +130,7 @@ private JLabel studentsLaterLabel;
         return panel;
     }
 
+
     private void startSimulation() {
         try {
             int numberOfTAs =
@@ -149,15 +148,33 @@ private JLabel studentsLaterLabel;
                 );
             }
 
+            if (numberOfTAs > MAX_TAS) {
+                throw new IllegalArgumentException(
+                        "Number of TAs cannot exceed " + MAX_TAS + "."
+                );
+            }
+
             if (numberOfChairs < 0) {
                 throw new IllegalArgumentException(
                         "Number of chairs cannot be negative."
                 );
             }
 
+            if (numberOfChairs > MAX_CHAIRS) {
+                throw new IllegalArgumentException(
+                        "Number of chairs cannot exceed " + MAX_CHAIRS + "."
+                );
+            }
+
             if (numberOfStudents <= 0) {
                 throw new IllegalArgumentException(
                         "Number of students must be greater than zero."
+                );
+            }
+
+            if (numberOfStudents > MAX_STUDENTS) {
+                throw new IllegalArgumentException(
+                        "Number of students cannot exceed " + MAX_STUDENTS + "."
                 );
             }
 
