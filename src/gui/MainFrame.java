@@ -98,10 +98,10 @@ public class MainFrame extends JFrame implements StateListener {
                 BorderFactory.createTitledBorder("LIVE OUTPUTS")
         );
 
-        tasWorkingLabel = new JLabel("0");
-        tasSleepingLabel = new JLabel("0");
-        studentsWaitingLabel = new JLabel("0");
-        studentsLaterLabel = new JLabel("0");
+        tasWorkingLabel = createValueLabel(new Color(0, 130, 0));
+        tasSleepingLabel = createValueLabel(new Color(90, 90, 90));
+        studentsWaitingLabel = createValueLabel(new Color(210, 120, 0));
+        studentsLaterLabel = createValueLabel(new Color(190, 0, 0));
 
         panel.add(new JLabel("TAs Working:"));
         panel.add(tasWorkingLabel);
@@ -113,6 +113,13 @@ public class MainFrame extends JFrame implements StateListener {
         panel.add(studentsLaterLabel);
 
         return panel;
+    }
+     
+    private JLabel createValueLabel(Color color) {
+        JLabel label = new JLabel("0");
+        label.setFont(label.getFont().deriveFont(Font.BOLD, 22f));
+        label.setForeground(color);
+        return label;
     }
 
     private JPanel createLogPanel() {
