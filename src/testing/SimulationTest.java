@@ -7,12 +7,15 @@ import core.TeachingAssistant;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class SimulationTest {
 
     public static void main(String[] args) {
         testWithNoWaitingChairs();
         testWithWaitingChairs();
+         testManyTAsFewChairs();
 
         System.out.println("All simulation tests passed.");
     }
