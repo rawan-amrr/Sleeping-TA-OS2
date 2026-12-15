@@ -41,4 +41,21 @@ public final class SimulationLogger {
             );
         }
     }
+     
+    public static synchronized void reset() {
+        try {
+            Files.writeString(
+                    LOG_FILE,
+                    "",
+                    StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING
+            );
+        } catch (IOException e) {
+            System.err.println(
+                    "Could not reset simulation log: "
+                            + e.getMessage()
+            );
+        }
+    }
 }
