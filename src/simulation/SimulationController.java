@@ -56,6 +56,8 @@ public class SimulationController {
 
         running = true;
         stopping = false;
+        
+        SimulationLogger.reset();
 
         students.clear();
         teachingAssistants.clear();
@@ -143,12 +145,7 @@ public class SimulationController {
             Thread.currentThread().interrupt();
 
         } finally {
-            int helped = 0;
-            int turnedAway = 0;
-
-            if (monitor != null) {
-                helped = monitor.getTotalHelped();
-                turnedAway = monitor.getTotalTurnedAway();
+                        if (monitor != null) {
                 monitor.shutdown();
             }
 
@@ -158,15 +155,7 @@ public class SimulationController {
                             students.size()
                     );
 
-            String results =
-                    "Total Students: " + students.size()
-                            + "\nStudents Helped: " + helped
-                            + "\nTurned-Away Attempts: " + turnedAway
-                            + "\nSuccess Rate: "
-                            + String.format(
-                            "%.2f%%",
-                            statistics.getSuccessRate()
-                    );
+            String results = statistics.getResults();
 
             running = false;
 
