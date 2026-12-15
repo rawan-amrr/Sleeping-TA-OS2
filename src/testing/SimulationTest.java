@@ -30,6 +30,13 @@ public class SimulationTest {
                 "Test 2 passed: two TAs, three chairs, twenty students."
         );
     }
+    
+    private static void testManyTAsFewChairs() {
+        runScenario(3, 1, 15);
+        System.out.println(
+                "Test 3 passed: three TAs, one chair, fifteen students."
+        );
+    }
 
     private static void runScenario(
             int numberOfTAs,
@@ -38,6 +45,43 @@ public class SimulationTest {
     ) {
         OfficeMonitor monitor =
                 new OfficeMonitor(numberOfTAs, numberOfChairs);
+        
+
+        AtomicReference<String> violation = new AtomicReference<>();
+        AtomicInteger[] last = new AtomicInteger[4];
+        for (int i = 0; i < last.length; i++) {
+            last[i] = new AtomicInteger();
+        }
+
+        monitor.setListener(new StateListener() {
+            @Override
+            public void onUpdate(
+                    int working, int sleeping, int waiting, int comeLater
+            ) {
+                if (working + sleeping != numberOfTAs
+                        || waiting < 0
+                        || waiting > numberOfChairs
+                        || comeLater < 0) {
+                    violation.compareAndSet(
+                            null,
+                            "working=" + working + ", sleeping=" + sleeping
+                                    + ", waiting=" + waiting
+                                    + ", comeLater=" + comeLater
+                    );
+                }
+
+                last[0].set(working);
+                last[1].set(sleeping);
+                last[2].set(waiting);
+                last[3].set(comeLater);
+            }
+
+            @Override
+            public void onLog(String message) {
+                // not needed in the test
+            }
+        });
+        
 
         List<TeachingAssistant> tas = new ArrayList<>();
         List<Student> students = new ArrayList<>();
@@ -81,6 +125,28 @@ public class SimulationTest {
                                 + monitor.getTotalHelped()
                 );
             }
+            
+            
+            Thread.sleep(300);
+
+            if (violation.get() != null) {
+                throw new AssertionError(
+                        "Counter invariant violated: " + violation.get()
+                );
+            }
+
+            if (last[0].get() != 0
+                    || last[1].get() != numberOfTAs
+                    || last[2].get() != 0
+                    || last[3].get() != 0) {
+                throw new AssertionError(
+                        "Unexpected final state: working=" + last[0].get()
+                                + ", sleeping=" + last[1].get()
+                                + ", waiting=" + last[2].get()
+                                + ", comeLater=" + last[3].get()
+                );
+            }
+            
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
