@@ -29,28 +29,33 @@ public class TeachingAssistant extends Thread {
 
         while (!Thread.currentThread().isInterrupted()) {
 
+            OfficeMonitor.Ticket current;
+
             try {
+                current = monitor.waitForStudent();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
 
-                OfficeMonitor.Ticket current =
-                        monitor.waitForStudent();
+            while (current != null) {
 
-                while (current != null) {
+                current.markHelpStart();
 
-                    // Record the moment the TA starts helping
-                    current.markHelpStart();
+                boolean interrupted = false;
 
-                    // Simulate helping the student
+                try {
                     Thread.sleep(helpDuration);
-
-                    // Finish current student and get the next one
-                    current = monitor.finishAndGetNext(taId, current);
+                } catch (InterruptedException e) {
+                    interrupted = true;
                 }
 
-            } catch (InterruptedException e) {
+                current = monitor.finishAndGetNext(taId, current);
 
-                Thread.currentThread().interrupt();
-
-                return;
+                if (interrupted) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
             }
         }
     }

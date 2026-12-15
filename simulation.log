@@ -1,0 +1,109 @@
+[2026-12-15 19:30:54] Simulation initialized.
+[2026-12-15 19:30:54] Number of TAs: 2
+[2026-12-15 19:30:54] Number of chairs: 3
+[2026-12-15 19:30:54] Number of students: 20
+[2026-12-15 19:30:54] All student and TA threads started.
+[2026-12-15 19:30:54] Student 1 woke up a TA
+[2026-12-15 19:30:54] Student 8 woke up a TA
+[2026-12-15 19:30:54] Student 3 is waiting on a chair
+[2026-12-15 19:30:54] Student 2 is waiting on a chair
+[2026-12-15 19:30:54] Student 5 is waiting on a chair
+[2026-12-15 19:30:54] Student 10 found no chair, will come later
+[2026-12-15 19:30:54] Student 4 found no chair, will come later
+[2026-12-15 19:30:54] Student 6 found no chair, will come later
+[2026-12-15 19:30:54] Student 7 found no chair, will come later
+[2026-12-15 19:30:54] Student 9 found no chair, will come later
+[2026-12-15 19:30:54] Student 11 found no chair, will come later
+[2026-12-15 19:30:54] Student 13 found no chair, will come later
+[2026-12-15 19:30:54] Student 12 found no chair, will come later
+[2026-12-15 19:30:54] Student 14 found no chair, will come later
+[2026-12-15 19:30:54] Student 16 found no chair, will come later
+[2026-12-15 19:30:54] Student 15 found no chair, will come later
+[2026-12-15 19:30:54] Student 17 found no chair, will come later
+[2026-12-15 19:30:54] Student 19 found no chair, will come later
+[2026-12-15 19:30:54] Student 18 found no chair, will come later
+[2026-12-15 19:30:54] Student 20 found no chair, will come later
+[2026-12-15 19:30:55] Student 10 is back and tries again
+[2026-12-15 19:30:55] Student 10 found no chair, will come later
+[2026-12-15 19:30:55] Student 7 is back and tries again
+[2026-12-15 19:30:55] Student 7 found no chair, will come later
+[2026-12-15 19:30:55] TA 2 takes student 3 from a chair
+[2026-12-15 19:30:55] TA 1 takes student 2 from a chair
+[2026-12-15 19:30:55] Student 14 is back and tries again
+[2026-12-15 19:30:55] Student 14 is waiting on a chair
+[2026-12-15 19:30:55] Student 18 is back and tries again
+[2026-12-15 19:30:55] Student 18 is waiting on a chair
+[2026-12-15 19:30:55] Student 13 is back and tries again
+[2026-12-15 19:30:55] Student 13 found no chair, will come later
+[2026-12-15 19:30:55] Student 16 is back and tries again
+[2026-12-15 19:30:55] Student 16 found no chair, will come later
+[2026-12-15 19:30:55] Student 19 is back and tries again
+[2026-12-15 19:30:55] Student 19 found no chair, will come later
+[2026-12-15 19:30:56] Student 11 is back and tries again
+[2026-12-15 19:30:56] Student 11 found no chair, will come later
+[2026-12-15 19:30:56] Student 9 is back and tries again
+[2026-12-15 19:30:56] Student 9 found no chair, will come later
+[2026-12-15 19:30:56] Student 17 is back and tries again
+[2026-12-15 19:30:56] Student 17 found no chair, will come later
+[2026-12-15 19:30:56] Student 20 is back and tries again
+[2026-12-15 19:30:56] Student 20 found no chair, will come later
+[2026-12-15 19:30:56] Student 4 is back and tries again
+[2026-12-15 19:30:56] Student 4 found no chair, will come later
+[2026-12-15 19:30:56] Student 12 is back and tries again
+[2026-12-15 19:30:56] Student 12 found no chair, will come later
+[2026-12-15 19:30:56] TA 2 takes student 5 from a chair
+[2026-12-15 19:30:56] Student 6 is back and tries again
+[2026-12-15 19:30:56] Student 6 is waiting on a chair
+[2026-12-15 19:30:56] TA 1 takes student 14 from a chair
+[2026-12-15 19:30:56] Student 15 is back and tries again
+[2026-12-15 19:30:56] Student 15 is waiting on a chair
+[2026-12-15 19:30:56] Student 16 is back and tries again
+[2026-12-15 19:30:56] Student 16 found no chair, will come later
+[2026-12-15 19:30:56] Student 7 is back and tries again
+[2026-12-15 19:30:56] Student 7 found no chair, will come later
+[2026-12-15 19:30:56] Student 13 is back and tries again
+[2026-12-15 19:30:56] Student 13 found no chair, will come later
+[2026-12-15 19:30:57] Student 12 is back and tries again
+[2026-12-15 19:30:57] Student 12 found no chair, will come later
+[2026-12-15 19:30:57] TA 2 takes student 18 from a chair
+[2026-12-15 19:30:57] TA 1 takes student 6 from a chair
+[2026-12-15 19:30:57] Student 10 is back and tries again
+[2026-12-15 19:30:57] Student 10 is waiting on a chair
+[2026-12-15 19:30:57] Student 9 is back and tries again
+[2026-12-15 19:30:57] Student 9 is waiting on a chair
+[2026-12-15 19:30:57] Student 17 is back and tries again
+[2026-12-15 19:30:57] Student 17 found no chair, will come later
+[2026-12-15 19:30:57] Student 19 is back and tries again
+[2026-12-15 19:30:57] Student 19 found no chair, will come later
+[2026-12-15 19:30:57] Student 4 is back and tries again
+[2026-12-15 19:30:57] Student 4 found no chair, will come later
+[2026-12-15 19:30:58] Student 7 is back and tries again
+[2026-12-15 19:30:58] Student 7 found no chair, will come later
+[2026-12-15 19:30:58] Student 11 is back and tries again
+[2026-12-15 19:30:58] Student 11 found no chair, will come later
+[2026-12-15 19:30:58] Student 13 is back and tries again
+[2026-12-15 19:30:58] Student 13 found no chair, will come later
+[2026-12-15 19:30:58] TA 2 takes student 15 from a chair
+[2026-12-15 19:30:58] TA 1 takes student 10 from a chair
+[2026-12-15 19:30:58] Student 20 is back and tries again
+[2026-12-15 19:30:58] Student 20 is waiting on a chair
+[2026-12-15 19:30:58] Student 12 is back and tries again
+[2026-12-15 19:30:58] Student 12 is waiting on a chair
+[2026-12-15 19:30:58] Student 16 is back and tries again
+[2026-12-15 19:30:58] Student 16 found no chair, will come later
+[2026-12-15 19:30:59] Student 4 is back and tries again
+[2026-12-15 19:30:59] Student 4 found no chair, will come later
+[2026-12-15 19:30:59] Stopping simulation...
+[2026-12-15 19:30:59] Student 7 is back and tries again
+[2026-12-15 19:30:59] Student 11 is back and tries again
+[2026-12-15 19:30:59] Student 12 cancelled the request
+[2026-12-15 19:30:59] Student 13 is back and tries again
+[2026-12-15 19:30:59] Student 4 is back and tries again
+[2026-12-15 19:30:59] Student 16 is back and tries again
+[2026-12-15 19:30:59] Student 17 is back and tries again
+[2026-12-15 19:30:59] Student 19 is back and tries again
+[2026-12-15 19:30:59] Student 9 cancelled the request
+[2026-12-15 19:30:59] Student 20 cancelled the request
+[2026-12-15 19:30:59] TA 1 goes to sleep
+[2026-12-15 19:30:59] TA 2 goes to sleep
+[2026-12-15 19:30:59] Simulation stopped.

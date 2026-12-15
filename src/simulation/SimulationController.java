@@ -56,7 +56,7 @@ public class SimulationController {
 
         running = true;
         stopping = false;
-        
+
         SimulationLogger.reset();
 
         students.clear();
@@ -127,45 +127,69 @@ public class SimulationController {
     }
 
     private void waitForCompletion() {
+        boolean interrupted = false;
+
         try {
             for (Student student : students) {
                 student.join();
             }
 
-            // Students have finished; stop the idle TAs.
-            stopTeachingAssistants();
-
-            for (TeachingAssistant ta : teachingAssistants) {
-                ta.join();
-            }
-
         } catch (InterruptedException ex) {
             stopping = true;
-            interruptAllThreads();
+            interrupted = true;
+            interruptStudents();
+        }
+
+        if (interrupted) {
+            for (Student student : students) {
+                while (student.isAlive()) {
+                    try {
+                        student.join();
+                    } catch (InterruptedException ex) {
+                        interrupted = true;
+                        interruptStudents();
+                    }
+                }
+            }
+        }
+
+        stopTeachingAssistants();
+
+        for (TeachingAssistant ta : teachingAssistants) {
+            while (ta.isAlive()) {
+                try {
+                    ta.join();
+                } catch (InterruptedException ex) {
+                    interrupted = true;
+                    stopTeachingAssistants();
+                }
+            }
+        }
+
+        SimulationStatistics statistics =
+                new SimulationStatistics(
+                        monitor,
+                        students.size()
+                );
+
+        String results = statistics.getResults();
+
+        if (monitor != null) {
+            monitor.shutdown();
+        }
+
+        running = false;
+
+        if (stopping) {
+            log("Simulation stopped.");
+        } else {
+            log("Simulation completed successfully.");
+        }
+
+        frame.simulationFinished(results);
+
+        if (interrupted) {
             Thread.currentThread().interrupt();
-
-        } finally {
-                        if (monitor != null) {
-                monitor.shutdown();
-            }
-
-            SimulationStatistics statistics =
-                    new SimulationStatistics(
-                            monitor,
-                            students.size()
-                    );
-
-            String results = statistics.getResults();
-
-            running = false;
-
-            if (stopping) {
-                log("Simulation stopped.");
-            } else {
-                log("Simulation completed successfully.");
-            }
-
-            frame.simulationFinished(results);
         }
     }
 
@@ -176,16 +200,19 @@ public class SimulationController {
 
         stopping = true;
         log("Stopping simulation...");
-        interruptAllThreads();
+        interruptStudents();
     }
 
-    private void interruptAllThreads() {
+    private void interruptStudents() {
         for (Student student : students) {
             if (student.isAlive()) {
                 student.interrupt();
             }
         }
+    }
 
+    private void interruptAllThreads() {
+        interruptStudents();
         stopTeachingAssistants();
     }
 

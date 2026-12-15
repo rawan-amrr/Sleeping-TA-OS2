@@ -1,6 +1,8 @@
 
 package core;
+
 import java.util.concurrent.ThreadLocalRandom;
+
 public class Student extends Thread {
 
     private final int studentId;
@@ -35,10 +37,10 @@ public class Student extends Thread {
     public void run() {
         while (!Thread.currentThread().isInterrupted()) {
             boolean away = false;
+            OfficeMonitor.Ticket ticket = null;
 
             try {
-                OfficeMonitor.Ticket ticket =
-                        monitor.requestHelp(studentId);
+                ticket = monitor.requestHelp(studentId);
 
                 if (ticket.result == OfficeMonitor.Result.NO_CHAIR) {
                     away = true;
@@ -57,6 +59,8 @@ public class Student extends Thread {
             } catch (InterruptedException e) {
                 if (away) {
                     monitor.studentBackFromLeaving(studentId);
+                } else {
+                    monitor.cancelTicket(ticket);
                 }
 
                 Thread.currentThread().interrupt();
@@ -64,7 +68,7 @@ public class Student extends Thread {
             }
         }
     }
-        
+
     private long randomRetryDelay() {
         if (retryDelay == 0) {
             return 0;
