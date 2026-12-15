@@ -42,13 +42,18 @@ src/
 
 `StateListener` callbacks come from a background thread: the GUI must use `SwingUtilities.invokeLater`.
 
-## Synchronization design
-- `ReentrantLock mutex`: protects all shared counters and queues.
-- `Semaphore chairs`: free waiting chairs (`tryAcquire`, never blocks).
-- `Semaphore wake`: sleeping TAs wait on it; a student wakes one with `release()`.
-- `Ticket.done` (one semaphore per student): the student waits until *his* TA finishes.
-- No thread blocks on a semaphore while holding the mutex, so no deadlock.
 
+
+## Synchronization design
+The solution uses one mutex lock and four kinds of semaphores:
+
+- `ReentrantLock mutex`: protects all shared counters and queues, so every state change and every GUI snapshot is consistent.
+- `Semaphore availableTAs` (initial permits = number of TAs): models the TAs who are free (sleeping). A student calls `tryAcquire()`; success means a TA is available and the student wakes him.
+- `Semaphore chairs` (initial permits = number of chairs): models the waiting chairs in the hallway. A student calls `tryAcquire()`; failure means no chair is free, so the student leaves and comes back later.
+- `Semaphore wake` (initial permits = 0): sleeping TAs block on `acquire()`; a student wakes one TA with `release()`.
+- `Ticket.done` (one semaphore per student request): the student blocks on it until his TA finishes helping him.
+
+`availableTAs` and `chairs` are only used with the non-blocking `tryAcquire()` inside the mutex, and no thread blocks on `wake` or `done` while holding the mutex, so deadlock is impossible. If the simulation is stopped, `cancelTicket()` returns the chair or TA to its pool so the counters stay correct.
 ## Build & run
 Easiest: open the folder in IntelliJ / Eclipse / VS Code (Extension Pack for Java) and run `Main`.
 
