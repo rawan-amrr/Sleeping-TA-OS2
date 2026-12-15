@@ -1,6 +1,6 @@
 
 package core;
-
+import java.util.concurrent.ThreadLocalRandom;
 public class Student extends Thread {
 
     private final int studentId;
@@ -43,7 +43,7 @@ public class Student extends Thread {
                 if (ticket.result == OfficeMonitor.Result.NO_CHAIR) {
                     away = true;
 
-                    Thread.sleep(retryDelay);
+                    Thread.sleep(randomRetryDelay());
 
                     monitor.studentBackFromLeaving(studentId);
                     away = false;
@@ -63,5 +63,14 @@ public class Student extends Thread {
                 return;
             }
         }
+    }
+        
+    private long randomRetryDelay() {
+        if (retryDelay == 0) {
+            return 0;
+        }
+
+        long min = retryDelay / 2;
+        return min + ThreadLocalRandom.current().nextLong(retryDelay + 1);
     }
 }
